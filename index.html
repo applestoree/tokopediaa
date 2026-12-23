@@ -52,10 +52,10 @@
     }
   </style>
 </head>
-<body class="flex justify-center min-h-screen">
+<body class="flex justify-center h-screen overflow-hidden">
 
   <!-- App Container (Mobile First max-width 500px) -->
-  <div id="app" class="w-full max-w-[500px] bg-white min-h-screen shadow-xl relative flex flex-col">
+  <div id="app" class="w-full max-w-[500px] bg-white h-screen min-h-0 shadow-xl relative flex flex-col overflow-hidden">
 
     <!-- Toast Notification Container (Replaces alert) -->
     <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-gray-900/90 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90%]">
@@ -63,10 +63,11 @@
       <span id="toast-message">Pesan notifikasi</span>
     </div>
 
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
     <!-- ========================================== -->
     <!-- PAGE 1: PRODUCT DETAIL PAGE (PDP)          -->
     <!-- ========================================== -->
-    <div id="product-detail-page" class="flex flex-col min-h-screen pb-24 bg-[#F0F3F7]">
+    <div id="product-detail-page" class="flex flex-col min-h-full bg-[#F0F3F7]">
       <!-- PDP-01: ProductHeader -->
       <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-2.5 flex items-center gap-2">
         <button onclick="showToast('Kembali ke Beranda')" class="p-1.5 hover:bg-gray-100 rounded-full transition" aria-label="Back">
@@ -138,7 +139,7 @@
       </section>
 
       <!-- PDP-11: BottomAction -->
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-3 py-2.5 flex items-center gap-2 z-50">
+      <div class="sticky bottom-0 w-full bg-white border-t border-borderMain px-3 py-2.5 flex items-center gap-2 z-50">
         <button onclick="showToast('Membuka chat dengan penjual')" class="p-2.5 border border-borderMain rounded-xl hover:bg-gray-50 transition" aria-label="Chat">
           <i data-lucide="message-square" class="w-5 h-5 text-textMain"></i>
         </button>
@@ -154,7 +155,7 @@
     <!-- ========================================== -->
     <!-- PAGE 2: CART PAGE                          -->
     <!-- ========================================== -->
-    <div id="cart-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+    <div id="cart-page" class="hidden flex-col min-h-full bg-[#F0F3F7]">
       <!-- CRT-01: CartHeader -->
       <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -192,7 +193,7 @@
       </div>
 
       <!-- CRT-07: CartBottomAction -->
-      <div id="cart-bottom-action" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-4 py-3 flex items-center justify-between gap-3 z-50">
+      <div id="cart-bottom-action" class="sticky bottom-0 w-full bg-white border-t border-borderMain px-4 py-3 flex items-center justify-between gap-3 z-50">
         <label class="flex items-center gap-2 cursor-pointer">
           <input id="select-all-checkbox" type="checkbox" onchange="toggleSelectAllCart(this.checked)" class="w-4 h-4 accent-[#03AC0E] rounded">
           <span class="text-xs font-medium text-textMain">Semua</span>
@@ -212,7 +213,7 @@
     <!-- ========================================== -->
     <!-- PAGE 3: CHECKOUT PAGE                      -->
     <!-- ========================================== -->
-    <div id="checkout-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+    <div id="checkout-page" class="hidden flex-col min-h-full bg-[#F0F3F7]">
       <!-- CHK-01: CheckoutHeader -->
       <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center gap-3">
         <button onclick="goBackFromCheckout()" class="p-1 hover:bg-gray-100 rounded-full transition" aria-label="Back">
@@ -306,7 +307,7 @@
     <!-- ========================================== -->
     <!-- PAGE 4: EDIT ADDRESS PAGE (TOKOPEDIA STYLE)-->
     <!-- ========================================== -->
-    <div id="address-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+    <div id="address-page" class="hidden flex-col min-h-full bg-[#F0F3F7]">
       
       <!-- Header -->
       <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center gap-3">
@@ -398,13 +399,15 @@
         </p>
 
         <!-- Bottom Action -->
-        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-4 py-3 z-50">
+        <div class="sticky bottom-0 w-full bg-white border-t border-borderMain px-4 py-3 z-50">
           <button type="submit" class="w-full py-3 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition shadow-md">
             Simpan
           </button>
         </div>
       </form>
     </div>
+
+    </main>
 
     <!-- Order Success Modal -->
     <div id="success-modal" class="fixed inset-0 bg-black/60 z-[110] hidden items-center justify-center p-4">
@@ -747,18 +750,27 @@
     // ==========================================
     // NAVIGATION
     // ==========================================
+    function setActivePage(pageId) {
+      const pageIds = ['product-detail-page', 'cart-page', 'checkout-page', 'address-page'];
+      pageIds.forEach(id => {
+        const page = document.getElementById(id);
+        page.classList.add('hidden');
+        page.classList.remove('flex');
+      });
+      const activePage = document.getElementById(pageId);
+      activePage.classList.remove('hidden');
+      activePage.classList.add('flex');
+      const mainContent = document.getElementById('main-content');
+      if (mainContent) mainContent.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
     function goToCart() {
-      document.getElementById('product-detail-page').classList.add('hidden');
-      document.getElementById('checkout-page').classList.add('hidden');
-      document.getElementById('cart-page').classList.remove('hidden');
+      setActivePage('cart-page');
       renderCart();
-      window.scrollTo(0, 0);
     }
 
     function goBackFromCart() {
-      document.getElementById('cart-page').classList.add('hidden');
-      document.getElementById('product-detail-page').classList.remove('hidden');
-      window.scrollTo(0, 0);
+      setActivePage('product-detail-page');
     }
 
     function goToCheckoutFromCart() {
@@ -773,31 +785,20 @@
     }
 
     function goToCheckout() {
-      document.getElementById('product-detail-page').classList.add('hidden');
-      document.getElementById('cart-page').classList.add('hidden');
-      document.getElementById('checkout-page').classList.remove('hidden');
+      setActivePage('checkout-page');
       renderCheckoutProducts();
       updateCheckoutSummary();
-      window.scrollTo(0, 0);
     }
 
     function goBackFromCheckout() {
-      document.getElementById('checkout-page').classList.add('hidden');
-      if (state.previousPage === 'cart') {
-        document.getElementById('cart-page').classList.remove('hidden');
-      } else {
-        document.getElementById('product-detail-page').classList.remove('hidden');
-      }
-      window.scrollTo(0, 0);
+      setActivePage(state.previousPage === 'cart' ? 'cart-page' : 'product-detail-page');
     }
 
     // ==========================================
     // EDIT ADDRESS PAGE LOGIC
     // ==========================================
     function goToEditAddress() {
-      document.getElementById('checkout-page').classList.add('hidden');
-      document.getElementById('address-page').classList.remove('hidden');
-      document.getElementById('address-page').classList.add('flex');
+      setActivePage('address-page');
 
       // Isi form dengan data alamat saat ini
       document.getElementById('edit-addr-name').value = state.address.name;
@@ -809,7 +810,6 @@
       document.getElementById('edit-addr-primary').checked = !!state.address.isPrimary;
       document.getElementById('pinpoint-text').textContent = `${state.address.city} (Sudah pinpoint)`;
       selectAddrLabel(state.address.label);
-      window.scrollTo(0, 0);
     }
 
     function togglePinpoint() {
@@ -819,10 +819,7 @@
     }
 
     function goBackFromAddress() {
-      document.getElementById('address-page').classList.add('hidden');
-      document.getElementById('address-page').classList.remove('flex');
-      document.getElementById('checkout-page').classList.remove('hidden');
-      window.scrollTo(0, 0);
+      setActivePage('checkout-page');
     }
 
     function selectAddrLabel(label) {
@@ -1212,9 +1209,7 @@
       const modal = document.getElementById('success-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      document.getElementById('checkout-page').classList.add('hidden');
-      document.getElementById('cart-page').classList.add('hidden');
-      document.getElementById('product-detail-page').classList.remove('hidden');
+      setActivePage('product-detail-page');
     }
 
     window.onload = init;
