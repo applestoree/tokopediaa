@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tokopedia Mobile Commerce</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Load Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tokopedia: '#03AC0E',
+            'tokopedia-dark': '#028F0B',
+            'tokopedia-light': '#EBF9EC',
+            textMain: '#212121',
+            textMuted: '#6D7588',
+            borderMain: '#E8E8E8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F0F3F7;
+      color: #212121;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar hiding for horizontal sliders */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide transitions */
+    .page-transition {
+      transition: transform 0.25s ease-out, opacity 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+  <!-- App Container (Mobile First max-width 500px) -->
+  <div id="app" class="w-full max-w-[500px] bg-white min-h-screen shadow-xl relative flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-gray-900/90 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90%]">
+      <i data-lucide="info" class="w-4 h-4 text-tokopedia"></i>
+      <span id="toast-message">Pesan notifikasi</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: PRODUCT DETAIL PAGE (PDP)          -->
+    <!-- ========================================== -->
+    <div id="product-detail-page" class="flex flex-col min-h-screen pb-24 bg-[#F0F3F7]">
+      <!-- PDP-01: ProductHeader -->
+      <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-2.5 flex items-center gap-2">
+        <button onclick="showToast('Kembali ke Beranda')" class="p-1.5 hover:bg-gray-100 rounded-full transition" aria-label="Back">
+          <i data-lucide="arrow-left" class="w-5 h-5 text-textMain"></i>
+        </button>
+        <div class="flex-1 bg-gray-100 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <i data-lucide="search" class="w-4 h-4 text-textMuted shrink-0"></i>
+          <input type="text" placeholder="Cari di Tokopedia" class="bg-transparent text-xs w-full focus:outline-none text-textMain">
+        </div>
+        <button onclick="handleShare()" class="p-1.5 hover:bg-gray-100 rounded-full transition" aria-label="Share">
+          <i data-lucide="share-2" class="w-5 h-5 text-textMain"></i>
+        </button>
+        <button onclick="goToCart()" class="p-1.5 hover:bg-gray-100 rounded-full transition relative" aria-label="Cart">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-textMain"></i>
+          <span id="cart-badge" class="hidden absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full min-w-[16px] text-center leading-4">0</span>
+        </button>
+      </header>
+
+      <!-- PDP-02: ProductGallery -->
+      <div class="relative bg-white aspect-square w-full overflow-hidden">
+        <div id="gallery-carousel" class="flex w-full h-full overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"></div>
+        <div id="image-counter" class="absolute bottom-3 left-3 bg-black/60 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">1 / 4</div>
+      </div>
+
+      <!-- PDP-03 & PDP-04: Pricing & Info -->
+      <section class="bg-white p-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-extrabold text-textMain">Rp1.299.000</span>
+          <span class="bg-red-100 text-red-600 text-[10px] font-bold px-1.5 py-0.5 rounded">35%</span>
+          <span class="text-xs text-textMuted line-through">Rp1.999.000</span>
+        </div>
+        <h1 class="text-sm font-medium text-textMain mt-2 leading-snug">Sony WH-CH720N Wireless Noise Canceling Headphones - Bluetooth Over Ear</h1>
+        <div class="flex items-center gap-2 mt-2 text-xs text-textMuted">
+          <span>Terjual <strong class="text-textMain">2rb+</strong></span>
+          <span>•</span>
+          <div class="flex items-center gap-1 border border-borderMain px-2 py-0.5 rounded-lg">
+            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+            <span class="font-bold text-textMain">4.9</span>
+            <span>(1.240)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PDP-05: ProductVariant -->
+      <section class="bg-white p-4 mt-2 space-y-3">
+        <div>
+          <p class="text-xs text-textMuted mb-2">Pilih warna: <strong id="selected-color-label" class="text-textMain">Hitam</strong></p>
+          <div id="color-options" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <p class="text-xs text-textMuted mb-2">Pilih paket: <strong id="selected-size-label" class="text-textMain">Unit Only</strong></p>
+          <div id="size-options" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- PDP-08: ProductDescription -->
+      <section class="bg-white p-4 mt-2">
+        <h2 class="text-sm font-bold text-textMain mb-2">Detail Produk</h2>
+        <p id="desc-text" class="text-xs text-textMuted leading-relaxed line-clamp-3">
+          Nikmati pengalaman audio terbaik dengan Sony WH-CH720N. Dilengkapi prosesor V1 Noise Canceling terintegrasi, bobot sangat ringan 192g untuk kenyamanan seharian, daya tahan baterai hingga 35 jam, serta fitur Multipoint Connection untuk terhubung ke dua perangkat sekaligus.
+        </p>
+        <button id="expand-desc-btn" onclick="toggleDescription()" class="text-xs font-bold text-tokopedia mt-1.5">Baca Selengkapnya</button>
+      </section>
+
+      <!-- PDP-10: RelatedProducts -->
+      <section class="bg-white p-4 mt-2">
+        <h2 class="text-sm font-bold text-textMain mb-3">Pilihan Lainnya untukmu</h2>
+        <div id="related-products-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- PDP-11: BottomAction -->
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-3 py-2.5 flex items-center gap-2 z-50">
+        <button onclick="showToast('Membuka chat dengan penjual')" class="p-2.5 border border-borderMain rounded-xl hover:bg-gray-50 transition" aria-label="Chat">
+          <i data-lucide="message-square" class="w-5 h-5 text-textMain"></i>
+        </button>
+        <button onclick="handleBuyNow()" class="flex-1 py-2.5 border border-tokopedia text-tokopedia font-bold text-sm rounded-xl hover:bg-tokopedia-light transition">
+          Beli Langsung
+        </button>
+        <button onclick="handleAddToCart()" class="flex-1 py-2.5 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition">
+          + Keranjang
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE 2: CART PAGE                          -->
+    <!-- ========================================== -->
+    <div id="cart-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+      <!-- CRT-01: CartHeader -->
+      <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="goBackFromCart()" class="p-1 hover:bg-gray-100 rounded-full transition" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-5 h-5 text-textMain"></i>
+          </button>
+          <div>
+            <h1 class="text-base font-bold text-textMain leading-tight">Keranjang</h1>
+            <p id="cart-header-count" class="text-[11px] text-textMuted">0 barang</p>
+          </div>
+        </div>
+        <button onclick="handleRemoveSelectedOrAll()" class="text-xs font-bold text-textMuted hover:text-red-500 transition">Hapus</button>
+      </header>
+
+      <!-- Populated View -->
+      <div id="cart-populated-view" class="space-y-2 mt-2">
+        <div id="cart-groups-container" class="space-y-2"></div>
+        <!-- CRT-05: CartRecommendation -->
+        <section class="bg-white p-4">
+          <h2 class="text-sm font-bold text-textMain mb-3">Rekomendasi untukmu</h2>
+          <div id="cart-recommendations-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </section>
+      </div>
+
+      <!-- Empty View -->
+      <div id="cart-empty-view" class="hidden flex-col items-center justify-center bg-white py-16 px-6 text-center mt-2">
+        <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+          <i data-lucide="shopping-cart" class="w-10 h-10 text-gray-400"></i>
+        </div>
+        <h2 class="text-base font-bold text-textMain">Wah, keranjang belanjamu kosong</h2>
+        <p class="text-xs text-textMuted mt-1.5 mb-5">Yuk, isi dengan barang-barang impianmu!</p>
+        <button onclick="goBackFromCart()" class="px-6 py-2.5 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition">
+          Mulai Belanja
+        </button>
+      </div>
+
+      <!-- CRT-07: CartBottomAction -->
+      <div id="cart-bottom-action" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-4 py-3 flex items-center justify-between gap-3 z-50">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="select-all-checkbox" type="checkbox" onchange="toggleSelectAllCart(this.checked)" class="w-4 h-4 accent-[#03AC0E] rounded">
+          <span class="text-xs font-medium text-textMain">Semua</span>
+        </label>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="text-[10px] text-textMuted">Total</p>
+            <p id="cart-total-payment" class="text-sm font-extrabold text-textMain">Rp0</p>
+          </div>
+          <button id="cart-checkout-btn" onclick="goToCheckoutFromCart()" class="px-5 py-2.5 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Beli (<span id="cart-selected-count">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE 3: CHECKOUT PAGE                      -->
+    <!-- ========================================== -->
+    <div id="checkout-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+      <!-- CHK-01: CheckoutHeader -->
+      <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center gap-3">
+        <button onclick="goBackFromCheckout()" class="p-1 hover:bg-gray-100 rounded-full transition" aria-label="Back">
+          <i data-lucide="arrow-left" class="w-5 h-5 text-textMain"></i>
+        </button>
+        <h1 class="text-base font-bold text-textMain">Pengiriman</h1>
+      </header>
+
+      <!-- CHK-02: ShippingAddress -->
+      <section class="bg-white p-4 mt-2">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-tokopedia"></i>
+            <span class="text-xs font-bold text-textMain">Alamat Pengiriman</span>
+          </div>
+          <button onclick="goToEditAddress()" class="text-xs font-bold text-tokopedia hover:underline">Ubah</button>
+        </div>
+        <div class="text-xs text-textMain leading-relaxed">
+          <p class="font-bold">
+            <span id="chk-addr-label" class="bg-tokopedia-light text-tokopedia px-1.5 py-0.5 rounded text-[10px] mr-1">Rumah</span>
+            <span id="chk-addr-name">Andi Pratama</span> • <span id="chk-addr-phone" class="font-normal text-textMuted">0812-3456-7890</span>
+          </p>
+          <p id="chk-addr-full" class="text-textMuted mt-1">Jl. Boulevard No. 45 (Pagar hitam dekat minimarket), Panakkukang, Kota Makassar 90222</p>
+        </div>
+      </section>
+
+      <!-- CHK-03: CheckoutProduct -->
+      <section class="bg-white p-4 mt-2">
+        <div id="chk-products-list" class="space-y-4"></div>
+      </section>
+
+      <!-- CHK-04: ShippingMethod -->
+      <section class="bg-white p-4 mt-2">
+        <h2 class="text-xs font-bold text-textMain mb-2.5">Pilih Kurir Pengiriman</h2>
+        <div id="courier-options" class="space-y-2"></div>
+      </section>
+
+      <!-- CHK-05: VoucherSection -->
+      <section class="bg-white p-4 mt-2">
+        <h2 class="text-xs font-bold text-textMain mb-2">Makin hemat pakai promo</h2>
+        <div class="flex gap-2">
+          <input id="voucher-input" type="text" placeholder="Masukkan kode (HEMAT50)" class="flex-1 text-xs border border-borderMain rounded-xl px-3 py-2 focus:outline-none focus:border-tokopedia uppercase">
+          <button onclick="applyVoucher()" class="px-4 py-2 bg-tokopedia-light text-tokopedia font-bold text-xs rounded-xl hover:bg-green-100 transition">Pakai</button>
+        </div>
+        <p id="voucher-feedback" class="hidden text-xs mt-1.5"></p>
+      </section>
+
+      <!-- CHK-06: PaymentMethod -->
+      <section class="bg-white p-4 mt-2">
+        <h2 class="text-xs font-bold text-textMain mb-2.5">Metode Pembayaran</h2>
+        <div id="payment-options" class="space-y-2"></div>
+      </section>
+
+      <!-- CHK-07: OrderSummary -->
+      <section class="bg-white p-4 mt-2 space-y-2 text-xs">
+        <h2 class="font-bold text-textMain mb-2">Ringkasan Belanja</h2>
+        <div class="flex justify-between text-textMuted">
+          <span>Total Harga (<span id="sum-qty">1</span> barang)</span>
+          <span id="sum-subtotal" class="text-textMain">Rp0</span>
+        </div>
+        <div class="flex justify-between text-textMuted">
+          <span>Total Ongkos Kirim</span>
+          <span id="sum-shipping" class="text-textMain">Rp0</span>
+        </div>
+        <div class="flex justify-between text-textMuted">
+          <span>Biaya Jasa Aplikasi</span>
+          <span id="sum-service" class="text-textMain">Rp0</span>
+        </div>
+        <div id="sum-discount-row" class="hidden flex justify-between text-tokopedia font-medium">
+          <span>Diskon Voucher</span>
+          <span id="sum-discount">-Rp0</span>
+        </div>
+        <div class="border-t border-borderMain pt-2.5 mt-2 flex justify-between text-sm font-extrabold text-textMain">
+          <span>Total Tagihan</span>
+          <span id="sum-total">Rp0</span>
+        </div>
+      </section>
+
+      <!-- CHK-08: CheckoutBottomAction -->
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-4 py-3 flex items-center justify-between gap-3 z-50">
+        <div>
+          <p class="text-[10px] text-textMuted">Total Tagihan</p>
+          <p id="bottom-total" class="text-base font-extrabold text-textMain">Rp0</p>
+        </div>
+        <button id="place-order-btn" onclick="placeOrder()" class="px-6 py-2.5 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition shadow-md">
+          Bayar Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE 4: EDIT ADDRESS PAGE (TOKOPEDIA STYLE)-->
+    <!-- ========================================== -->
+    <div id="address-page" class="hidden flex-col min-h-screen pb-28 bg-[#F0F3F7]">
+      
+      <!-- Header -->
+      <header class="sticky top-0 z-40 bg-white border-b border-borderMain px-3 py-3 flex items-center gap-3">
+        <button onclick="goBackFromAddress()" class="p-1 hover:bg-gray-100 rounded-full transition" aria-label="Back">
+          <i data-lucide="arrow-left" class="w-5 h-5 text-textMain"></i>
+        </button>
+        <h1 class="text-base font-bold text-textMain">Ubah Alamat</h1>
+      </header>
+
+      <!-- Pinpoint Location Card (Khas Tokopedia Mobile) -->
+      <div class="bg-white p-4 mt-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-tokopedia-light flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-5 h-5 text-tokopedia"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-textMain">Pinpoint Lokasi</p>
+            <p id="pinpoint-text" class="text-[11px] text-textMuted truncate">Panakkukang, Kota Makassar (Sudah pinpoint)</p>
+          </div>
+        </div>
+        <button type="button" onclick="togglePinpoint()" class="px-3 py-1.5 border border-tokopedia text-tokopedia text-xs font-bold rounded-lg hover:bg-tokopedia-light transition shrink-0">
+          Ubah
+        </button>
+      </div>
+
+      <!-- Form Alamat -->
+      <form id="address-form" onsubmit="saveAddress(event)" class="bg-white p-4 mt-2 space-y-4">
+        
+        <div>
+          <label for="edit-addr-name" class="block text-xs font-semibold text-textMuted mb-1.5">Nama Penerima</label>
+          <input id="edit-addr-name" type="text" required placeholder="Contoh: Andi Pratama" class="w-full text-sm border border-borderMain rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-tokopedia">
+        </div>
+
+        <div>
+          <label for="edit-addr-phone" class="block text-xs font-semibold text-textMuted mb-1.5">Nomor HP</label>
+          <div class="flex items-center border border-borderMain rounded-xl overflow-hidden focus-within:border-tokopedia bg-white">
+            <span class="px-3.5 py-2.5 text-sm font-semibold text-textMain bg-gray-50 border-r border-borderMain select-none">+62</span>
+            <input id="edit-addr-phone" type="tel" required placeholder="812-3456-7890" class="flex-1 text-sm px-3.5 py-2.5 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label for="edit-addr-city" class="block text-xs font-semibold text-textMuted mb-1.5">Kota & Kecamatan</label>
+            <input id="edit-addr-city" type="text" required placeholder="Contoh: Panakkukang, Kota Makassar" class="w-full text-sm border border-borderMain rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-tokopedia">
+          </div>
+          <div>
+            <label for="edit-addr-postal" class="block text-xs font-semibold text-textMuted mb-1.5">Kode Pos</label>
+            <input id="edit-addr-postal" type="text" required placeholder="90222" class="w-full text-sm border border-borderMain rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-tokopedia">
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-addr-full" class="block text-xs font-semibold text-textMuted mb-1.5">Alamat Lengkap</label>
+          <textarea id="edit-addr-full" rows="3" required placeholder="Nama jalan, nomor rumah, RT/RW" class="w-full text-sm border border-borderMain rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-tokopedia resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="edit-addr-note" class="block text-xs font-semibold text-textMuted mb-1.5">Catatan untuk Kurir <span class="font-normal text-gray-400">(Opsional)</span></label>
+          <input id="edit-addr-note" type="text" placeholder="Warna rumah, patokan, pesan khusus, dll." class="w-full text-sm border border-borderMain rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-tokopedia">
+        </div>
+
+        <!-- Label Alamat -->
+        <div>
+          <label class="block text-xs font-semibold text-textMuted mb-2">Label Alamat</label>
+          <div class="flex flex-wrap gap-2" id="addr-label-options">
+            <button type="button" onclick="selectAddrLabel('Rumah')" class="addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-tokopedia bg-tokopedia-light text-tokopedia transition">Rumah</button>
+            <button type="button" onclick="selectAddrLabel('Kantor')" class="addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-borderMain text-textMain hover:bg-gray-50 transition">Kantor</button>
+            <button type="button" onclick="selectAddrLabel('Apartemen')" class="addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-borderMain text-textMain hover:bg-gray-50 transition">Apartemen</button>
+            <button type="button" onclick="selectAddrLabel('Kos')" class="addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-borderMain text-textMain hover:bg-gray-50 transition">Kos</button>
+          </div>
+          <input type="hidden" id="edit-addr-label" value="Rumah">
+        </div>
+
+        <!-- Jadikan Alamat Utama Toggle -->
+        <div class="flex items-center justify-between pt-3 border-t border-borderMain">
+          <div>
+            <p class="text-sm font-semibold text-textMain">Jadikan Alamat Utama</p>
+            <p class="text-[11px] text-textMuted">Otomatis dipakai setiap kali belanja</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="edit-addr-primary" class="sr-only peer" checked>
+            <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tokopedia"></div>
+          </label>
+        </div>
+
+        <p class="text-[11px] text-textMuted leading-relaxed pt-1">
+          Dengan menekan <span class="font-semibold text-textMain">Simpan</span>, kamu menyetujui <span class="text-tokopedia font-medium">Syarat & Ketentuan</span> serta <span class="text-tokopedia font-medium">Kebijakan Privasi</span>.
+        </p>
+
+        <!-- Bottom Action -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[500px] bg-white border-t border-borderMain px-4 py-3 z-50">
+          <button type="submit" class="w-full py-3 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition shadow-md">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black/60 z-[110] hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+        <div class="w-16 h-16 bg-tokopedia-light text-tokopedia rounded-full flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+        </div>
+        <h2 class="text-lg font-bold text-textMain">Pesanan Berhasil Dibuat!</h2>
+        <p class="text-xs text-textMuted mt-2 leading-relaxed">
+          Nomor Pesanan: <span id="order-id" class="font-bold text-textMain">INV/20261224/MPL/12345</span><br>
+          Silakan selesaikan pembayaran melalui <span id="order-payment" class="font-semibold text-textMain"></span>.
+        </p>
+        <div class="bg-gray-50 rounded-xl p-3 my-4 text-xs flex justify-between">
+          <span class="text-textMuted">Total Pembayaran</span>
+          <span id="order-total" class="font-bold text-tokopedia">Rp0</span>
+        </div>
+        <button onclick="resetApp()" class="w-full py-2.5 bg-tokopedia text-white font-bold text-sm rounded-xl hover:bg-tokopedia-dark transition">
+          Kembali Belanja
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal for Cart Item Removal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/60 z-[120] hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl p-5 max-w-xs w-full shadow-2xl">
+        <h3 class="text-sm font-bold text-textMain mb-1.5">Hapus Produk?</h3>
+        <p id="confirm-modal-desc" class="text-xs text-textMuted leading-relaxed mb-4">Produk yang dipilih akan dihapus dari keranjang belanjamu.</p>
+        <div class="flex gap-2">
+          <button onclick="closeConfirmModal()" class="flex-1 py-2 border border-borderMain text-textMain font-bold text-xs rounded-xl hover:bg-gray-50 transition">Batal</button>
+          <button id="confirm-modal-action" class="flex-1 py-2 bg-red-500 text-white font-bold text-xs rounded-xl hover:bg-red-600 transition">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // DATA MODELS & STATE
+    // ==========================================
+    const product = {
+      id: 'prod-sony-wh720n',
+      title: 'Sony WH-CH720N Wireless Noise Canceling Headphones - Bluetooth Over Ear',
+      originalPrice: 1999000,
+      salePrice: 1299000,
+      images: [
+        'https://placehold.co/600x600/F5F5F5/212121?text=Sony+WH-CH720N+Hitam',
+        'https://placehold.co/600x600/EBF9EC/03AC0E?text=Noise+Canceling+V1',
+        'https://placehold.co/600x600/E3F2FD/1565C0?text=Baterai+35+Jam',
+        'https://placehold.co/600x600/FFF3E0/E65100?text=Desain+Ringan+192g'
+      ],
+      colors: ['Hitam', 'Biru Navy', 'Putih'],
+      sizes: ['Unit Only', 'Bundling Case']
+    };
+
+    const couriers = [
+      { id: 'jne-reg', name: 'JNE Reguler', est: 'Estimasi 26 - 28 Des', cost: 18000 },
+      { id: 'sicepat-best', name: 'SiCepat BEST', est: 'Estimasi 25 - 26 Des', cost: 28000 },
+      { id: 'jnt-eco', name: 'J&T Ekonomi', est: 'Estimasi 28 - 30 Des', cost: 12000 }
+    ];
+
+    const payments = [
+      { id: 'gopay', name: 'GoPay', desc: 'Bebas biaya transaksi' },
+      { id: 'bca-va', name: 'BCA Virtual Account', desc: 'Verifikasi otomatis' },
+      { id: 'mandiri-va', name: 'Mandiri Virtual Account', desc: 'Verifikasi otomatis' }
+    ];
+
+    const relatedProducts = [
+      { title: 'TWS Wireless Earbuds Pro Active Noise', price: 349000, rating: '4.8', sold: '1rb+', img: 'https://placehold.co/300x300/F5F5F5/212121?text=TWS+Pro' },
+      { title: 'Hard Case Headphone Travel Protective', price: 89000, rating: '4.9', sold: '500+', img: 'https://placehold.co/300x300/F5F5F5/212121?text=Hard+Case' },
+      { title: 'Stand Headphone Aluminum Desk Holder', price: 115000, rating: '4.9', sold: '820', img: 'https://placehold.co/300x300/F5F5F5/212121?text=Stand+Alu' },
+      { title: 'Kabel Audio AUX 3.5mm Gold Plated', price: 45000, rating: '4.7', sold: '2rb+', img: 'https://placehold.co/300x300/F5F5F5/212121?text=AUX+Cable' }
+    ];
+
+    let state = {
+      selectedColor: 'Hitam',
+      selectedSize: 'Unit Only',
+      selectedCourier: couriers[0].id,
+      selectedPayment: payments[0].id,
+      voucherDiscount: 0,
+      serviceFee: 1000,
+      isFavorite: false,
+      isOrderPlaced: false,
+      previousPage: 'pdp',
+      cart: [
+        {
+          id: 'item-1',
+          product_id: 'prod-sony-wh720n',
+          seller_id: 'sony-official',
+          seller_name: 'Sony Official Store',
+          seller_location: 'Jakarta Pusat',
+          title: 'Sony WH-CH720N Wireless Noise Canceling Headphones - Bluetooth Over Ear',
+          variant: 'Hitam, Unit Only',
+          price: 1299000,
+          original_price: 1999000,
+          img: 'https://placehold.co/600x600/F5F5F5/212121?text=Sony+WH-CH720N+Hitam',
+          quantity: 1,
+          stock: 15,
+          selected: true
+        }
+      ],
+      address: {
+        label: 'Rumah',
+        name: 'Andi Pratama',
+        phone: '0812-3456-7890',
+        city: 'Panakkukang, Kota Makassar',
+        postal: '90222',
+        full: 'Jl. Boulevard No. 45',
+        note: 'Pagar hitam dekat minimarket',
+        isPrimary: true
+      },
+      checkoutItems: []
+    };
+
+    // Format IDR currency (id-ID locale)
+    function formatIDR(amount) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+
+    // Toast Notification
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // ==========================================
+    // INITIALIZATION & RENDERING
+    // ==========================================
+    function init() {
+      lucide.createIcons();
+      renderGallery();
+      renderVariants();
+      renderRelatedProducts();
+      renderCartRecommendations();
+      renderCouriers();
+      renderPayments();
+      updateCartBadge();
+      renderCart();
+    }
+
+    function renderGallery() {
+      const carousel = document.getElementById('gallery-carousel');
+      carousel.innerHTML = product.images.map((src, idx) => `
+        <div class="w-full h-full shrink-0 snap-center flex items-center justify-center bg-gray-50">
+          <img src="${src}" alt="Produk ${idx+1}" class="w-full h-full object-contain">
+        </div>
+      `).join('');
+
+      carousel.addEventListener('scroll', () => {
+        const index = Math.round(carousel.scrollLeft / carousel.clientWidth);
+        document.getElementById('image-counter').textContent = `${index + 1} / ${product.images.length}`;
+      });
+    }
+
+    function renderVariants() {
+      const colorContainer = document.getElementById('color-options');
+      colorContainer.innerHTML = product.colors.map(color => {
+        const active = state.selectedColor === color;
+        return `<button onclick="selectColor('${color}')" class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition ${active ? 'border-tokopedia bg-tokopedia-light text-tokopedia font-bold' : 'border-borderMain text-textMain hover:bg-gray-50'}">${color}</button>`;
+      }).join('');
+      document.getElementById('selected-color-label').textContent = state.selectedColor;
+
+      const sizeContainer = document.getElementById('size-options');
+      sizeContainer.innerHTML = product.sizes.map(size => {
+        const active = state.selectedSize === size;
+        return `<button onclick="selectSize('${size}')" class="px-3.5 py-1.5 rounded-xl text-xs font-medium border transition ${active ? 'border-tokopedia bg-tokopedia-light text-tokopedia font-bold' : 'border-borderMain text-textMain hover:bg-gray-50'}">${size}</button>`;
+      }).join('');
+      document.getElementById('selected-size-label').textContent = state.selectedSize;
+    }
+
+    function selectColor(color) {
+      state.selectedColor = color;
+      renderVariants();
+    }
+
+    function selectSize(size) {
+      state.selectedSize = size;
+      renderVariants();
+    }
+
+    function renderRelatedProducts() {
+      const grid = document.getElementById('related-products-grid');
+      grid.innerHTML = relatedProducts.map(item => `
+        <div onclick="showToast('Membuka ${item.title}')" class="border border-borderMain rounded-xl overflow-hidden bg-white cursor-pointer hover:shadow-md transition">
+          <img src="${item.img}" alt="${item.title}" class="w-full aspect-square object-cover">
+          <div class="p-2.5">
+            <h3 class="text-xs text-textMain line-clamp-2 leading-snug">${item.title}</h3>
+            <p class="text-sm font-bold text-textMain mt-1">${formatIDR(item.price)}</p>
+            <div class="flex items-center gap-1 text-[10px] text-textMuted mt-1">
+              <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
+              <span>${item.rating}</span>
+              <span>|</span>
+              <span>Terjual ${item.sold}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderCartRecommendations() {
+      const grid = document.getElementById('cart-recommendations-grid');
+      if (!grid) return;
+      grid.innerHTML = relatedProducts.map((item, idx) => `
+        <div onclick="quickAddRecommendation(${idx})" class="border border-borderMain rounded-xl overflow-hidden bg-white cursor-pointer hover:shadow-md transition flex flex-col">
+          <img src="${item.img}" alt="${item.title}" class="w-full aspect-square object-cover">
+          <div class="p-2.5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xs text-textMain line-clamp-2 leading-snug">${item.title}</h3>
+              <p class="text-sm font-bold text-textMain mt-1">${formatIDR(item.price)}</p>
+            </div>
+            <button class="mt-2 w-full py-1 border border-tokopedia text-tokopedia text-[11px] font-bold rounded-lg hover:bg-tokopedia-light transition">
+              + Keranjang
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function quickAddRecommendation(idx) {
+      const item = relatedProducts[idx];
+      const existing = state.cart.find(c => c.title === item.title);
+      if (existing) {
+        existing.quantity += 1;
+        existing.selected = true;
+      } else {
+        state.cart.push({
+          id: 'rec-' + Date.now() + idx,
+          product_id: 'rec-prod-' + idx,
+          seller_id: 'toko-aksesoris',
+          seller_name: 'Tech Audio Makassar',
+          seller_location: 'Kota Makassar',
+          title: item.title,
+          variant: 'Default',
+          price: item.price,
+          original_price: Math.round(item.price * 1.2),
+          img: item.img,
+          quantity: 1,
+          stock: 20,
+          selected: true
+        });
+      }
+      updateCartBadge();
+      renderCart();
+      showToast(`${item.title} ditambahkan ke keranjang`);
+    }
+
+    function handleShare() {
+      showToast('Tautan produk berhasil disalin!');
+    }
+
+    function toggleDescription() {
+      const desc = document.getElementById('desc-text');
+      const btn = document.getElementById('expand-desc-btn');
+      const isExpanded = !desc.classList.contains('line-clamp-3');
+      if (isExpanded) {
+        desc.classList.add('line-clamp-3');
+        btn.textContent = 'Baca Selengkapnya';
+      } else {
+        desc.classList.remove('line-clamp-3');
+        btn.textContent = 'Sembunyikan';
+      }
+    }
+
+    function handleAddToCart() {
+      if (!state.selectedColor || !state.selectedSize) {
+        showToast('Silakan pilih varian terlebih dahulu');
+        return;
+      }
+      const variantLabel = `${state.selectedColor}, ${state.selectedSize}`;
+      const existing = state.cart.find(item => item.product_id === product.id && item.variant === variantLabel);
+      if (existing) {
+        existing.quantity += 1;
+        existing.selected = true;
+      } else {
+        state.cart.push({
+          id: 'item-' + Date.now(),
+          product_id: product.id,
+          seller_id: 'sony-official',
+          seller_name: 'Sony Official Store',
+          seller_location: 'Jakarta Pusat',
+          title: product.title,
+          variant: variantLabel,
+          price: product.salePrice,
+          original_price: product.originalPrice,
+          img: product.images[0],
+          quantity: 1,
+          stock: 15,
+          selected: true
+        });
+      }
+      updateCartBadge();
+      renderCart();
+      showToast(`Berhasil ditambah ke keranjang (${variantLabel})`);
+      goToCart();
+    }
+
+    function handleBuyNow() {
+      if (!state.selectedColor || !state.selectedSize) {
+        showToast('Silakan pilih varian terlebih dahulu');
+        return;
+      }
+      state.previousPage = 'pdp';
+      state.checkoutItems = [{
+        id: 'direct-buy',
+        seller_name: 'Sony Official Store',
+        title: product.title,
+        variant: `${state.selectedColor}, ${state.selectedSize}`,
+        price: product.salePrice,
+        img: product.images[0],
+        quantity: 1
+      }];
+      goToCheckout();
+    }
+
+    function updateCartBadge() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      const badge = document.getElementById('cart-badge');
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      const headerCount = document.getElementById('cart-header-count');
+      if (headerCount) headerCount.textContent = `${totalItems} barang`;
+    }
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+    function goToCart() {
+      document.getElementById('product-detail-page').classList.add('hidden');
+      document.getElementById('checkout-page').classList.add('hidden');
+      document.getElementById('cart-page').classList.remove('hidden');
+      renderCart();
+      window.scrollTo(0, 0);
+    }
+
+    function goBackFromCart() {
+      document.getElementById('cart-page').classList.add('hidden');
+      document.getElementById('product-detail-page').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function goToCheckoutFromCart() {
+      const selected = state.cart.filter(item => item.selected);
+      if (selected.length === 0) {
+        showToast('Pilih minimal 1 produk untuk checkout');
+        return;
+      }
+      state.previousPage = 'cart';
+      state.checkoutItems = selected.map(item => ({ ...item }));
+      goToCheckout();
+    }
+
+    function goToCheckout() {
+      document.getElementById('product-detail-page').classList.add('hidden');
+      document.getElementById('cart-page').classList.add('hidden');
+      document.getElementById('checkout-page').classList.remove('hidden');
+      renderCheckoutProducts();
+      updateCheckoutSummary();
+      window.scrollTo(0, 0);
+    }
+
+    function goBackFromCheckout() {
+      document.getElementById('checkout-page').classList.add('hidden');
+      if (state.previousPage === 'cart') {
+        document.getElementById('cart-page').classList.remove('hidden');
+      } else {
+        document.getElementById('product-detail-page').classList.remove('hidden');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // ==========================================
+    // EDIT ADDRESS PAGE LOGIC
+    // ==========================================
+    function goToEditAddress() {
+      document.getElementById('checkout-page').classList.add('hidden');
+      document.getElementById('address-page').classList.remove('hidden');
+      document.getElementById('address-page').classList.add('flex');
+
+      // Isi form dengan data alamat saat ini
+      document.getElementById('edit-addr-name').value = state.address.name;
+      document.getElementById('edit-addr-phone').value = state.address.phone.replace(/^(\+62|62|0)\s*/, '');
+      document.getElementById('edit-addr-city').value = state.address.city;
+      document.getElementById('edit-addr-postal').value = state.address.postal;
+      document.getElementById('edit-addr-full').value = state.address.full;
+      document.getElementById('edit-addr-note').value = state.address.note || '';
+      document.getElementById('edit-addr-primary').checked = !!state.address.isPrimary;
+      document.getElementById('pinpoint-text').textContent = `${state.address.city} (Sudah pinpoint)`;
+      selectAddrLabel(state.address.label);
+      window.scrollTo(0, 0);
+    }
+
+    function togglePinpoint() {
+      const city = document.getElementById('edit-addr-city').value.trim() || 'Panakkukang, Kota Makassar';
+      document.getElementById('pinpoint-text').textContent = `${city} (Pinpoint diperbarui)`;
+      showToast('Lokasi pinpoint berhasil diperbarui');
+    }
+
+    function goBackFromAddress() {
+      document.getElementById('address-page').classList.add('hidden');
+      document.getElementById('address-page').classList.remove('flex');
+      document.getElementById('checkout-page').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function selectAddrLabel(label) {
+      document.getElementById('edit-addr-label').value = label;
+      const buttons = document.querySelectorAll('.addr-label-btn');
+      buttons.forEach(btn => {
+        if (btn.textContent.trim() === label) {
+          btn.className = 'addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-tokopedia bg-tokopedia-light text-tokopedia transition';
+        } else {
+          btn.className = 'addr-label-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-borderMain text-textMain hover:bg-gray-50 transition';
+        }
+      });
+    }
+
+    function saveAddress(event) {
+      event.preventDefault();
+      state.address.label = document.getElementById('edit-addr-label').value;
+      state.address.name = document.getElementById('edit-addr-name').value.trim();
+      const rawPhone = document.getElementById('edit-addr-phone').value.trim().replace(/^(\+62|62|0)\s*/, '');
+      state.address.phone = rawPhone ? `+62 ${rawPhone}` : '';
+      state.address.city = document.getElementById('edit-addr-city').value.trim();
+      state.address.postal = document.getElementById('edit-addr-postal').value.trim();
+      state.address.full = document.getElementById('edit-addr-full').value.trim();
+      state.address.note = document.getElementById('edit-addr-note').value.trim();
+      state.address.isPrimary = document.getElementById('edit-addr-primary').checked;
+
+      renderCheckoutAddress();
+      goBackFromAddress();
+      showToast('Alamat pengiriman berhasil disimpan');
+    }
+
+    function renderCheckoutAddress() {
+      document.getElementById('chk-addr-label').textContent = state.address.label;
+      document.getElementById('chk-addr-name').textContent = state.address.name;
+      document.getElementById('chk-addr-phone').textContent = state.address.phone;
+      const noteText = state.address.note ? ` (${state.address.note})` : '';
+      document.getElementById('chk-addr-full').textContent = `${state.address.full}${noteText}, ${state.address.city} ${state.address.postal}`;
+    }
+
+    // ==========================================
+    // CART PAGE LOGIC
+    // ==========================================
+    function renderCart() {
+      const populated = document.getElementById('cart-populated-view');
+      const empty = document.getElementById('cart-empty-view');
+      const bottomAction = document.getElementById('cart-bottom-action');
+      const container = document.getElementById('cart-groups-container');
+
+      if (state.cart.length === 0) {
+        populated.classList.add('hidden');
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        bottomAction.classList.add('hidden');
+        updateCartBadge();
+        return;
+      }
+
+      populated.classList.remove('hidden');
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      bottomAction.classList.remove('hidden');
+
+      // Group cart items by seller_id
+      const groups = state.cart.reduce((acc, item) => {
+        if (!acc[item.seller_id]) {
+          acc[item.seller_id] = {
+            seller_id: item.seller_id,
+            seller_name: item.seller_name,
+            seller_location: item.seller_location,
+            items: []
+          };
+        }
+        acc[item.seller_id].items.push(item);
+        return acc;
+      }, {});
+
+      container.innerHTML = Object.values(groups).map(group => {
+        const allSellerSelected = group.items.every(i => i.selected);
+        return `
+          <section class="bg-white p-4">
+            <!-- CRT-02: CartSellerGroup -->
+            <div class="flex items-center gap-2.5 pb-3 border-b border-borderMain">
+              <input type="checkbox" ${allSellerSelected ? 'checked' : ''} onchange="toggleSellerGroup('${group.seller_id}', this.checked)" class="w-4 h-4 accent-[#03AC0E] rounded cursor-pointer">
+              <i data-lucide="badge-check" class="w-4 h-4 text-purple-600 fill-purple-100 shrink-0"></i>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-textMain truncate">${group.seller_name}</p>
+                <p class="text-[10px] text-textMuted">${group.seller_location}</p>
+              </div>
+            </div>
+            <!-- CRT-03: CartProductList -->
+            <div class="divide-y divide-borderMain">
+              ${group.items.map(item => `
+                <div class="pt-3 pb-2 flex gap-2.5 items-start">
+                  <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleCartItem('${item.id}', this.checked)" class="w-4 h-4 mt-6 accent-[#03AC0E] rounded cursor-pointer shrink-0">
+                  <img src="${item.img}" alt="${item.title}" class="w-16 h-16 rounded-xl border border-borderMain object-cover shrink-0">
+                  <div class="flex-1 min-w-0">
+                    <h3 class="text-xs font-medium text-textMain line-clamp-2 leading-snug">${item.title}</h3>
+                    <p class="text-[11px] text-textMuted mt-0.5">${item.variant}</p>
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                      <span class="text-sm font-bold text-textMain">${formatIDR(item.price)}</span>
+                      <span class="text-[10px] text-textMuted line-through">${formatIDR(item.original_price)}</span>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                      <button onclick="confirmRemoveCartItem('${item.id}')" class="text-gray-400 hover:text-red-500 p-1 transition" aria-label="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                      <div class="flex items-center border border-borderMain rounded-lg overflow-hidden">
+                        <button onclick="updateCartItemQty('${item.id}', -1)" class="px-2 py-0.5 text-textMain hover:bg-gray-100 text-xs font-bold">-</button>
+                        <span class="px-2.5 py-0.5 text-xs font-bold text-textMain border-x border-borderMain min-w-[28px] text-center">${item.quantity}</span>
+                        <button onclick="updateCartItemQty('${item.id}', 1)" class="px-2 py-0.5 text-tokopedia hover:bg-gray-100 text-xs font-bold">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      updateCartSummary();
+      lucide.createIcons();
+    }
+
+    function toggleCartItem(id, checked) {
+      const item = state.cart.find(i => i.id === id);
+      if (item) item.selected = checked;
+      renderCart();
+    }
+
+    function toggleSellerGroup(sellerId, checked) {
+      state.cart.forEach(item => {
+        if (item.seller_id === sellerId) item.selected = checked;
+      });
+      renderCart();
+    }
+
+    function toggleSelectAllCart(checked) {
+      state.cart.forEach(item => item.selected = checked);
+      renderCart();
+    }
+
+    function updateCartItemQty(id, delta) {
+      const item = state.cart.find(i => i.id === id);
+      if (!item) return;
+      const next = item.quantity + delta;
+      if (next < 1) {
+        confirmRemoveCartItem(id);
+        return;
+      }
+      if (next > item.stock) {
+        showToast(`Maksimal stok tersedia: ${item.stock}`);
+        return;
+      }
+      item.quantity = next;
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartSummary() {
+      const selectedItems = state.cart.filter(i => i.selected);
+      const selectedCount = selectedItems.reduce((sum, i) => sum + i.quantity, 0);
+      const totalPayment = selectedItems.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+
+      document.getElementById('select-all-checkbox').checked = state.cart.length > 0 && state.cart.every(i => i.selected);
+      document.getElementById('cart-total-payment').textContent = formatIDR(totalPayment);
+      document.getElementById('cart-selected-count').textContent = selectedCount;
+      document.getElementById('cart-checkout-btn').disabled = selectedCount === 0;
+    }
+
+    function confirmRemoveCartItem(id) {
+      const modal = document.getElementById('confirm-modal');
+      const actionBtn = document.getElementById('confirm-modal-action');
+      document.getElementById('confirm-modal-desc').textContent = 'Produk ini akan dihapus dari keranjang belanjamu.';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      actionBtn.onclick = () => {
+        state.cart = state.cart.filter(i => i.id !== id);
+        closeConfirmModal();
+        updateCartBadge();
+        renderCart();
+        showToast('Produk dihapus dari keranjang');
+      };
+    }
+
+    function handleRemoveSelectedOrAll() {
+      const selected = state.cart.filter(i => i.selected);
+      if (selected.length === 0) {
+        showToast('Pilih produk yang ingin dihapus');
+        return;
+      }
+      const modal = document.getElementById('confirm-modal');
+      const actionBtn = document.getElementById('confirm-modal-action');
+      document.getElementById('confirm-modal-desc').textContent = `${selected.length} produk terpilih akan dihapus dari keranjang.`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      actionBtn.onclick = () => {
+        state.cart = state.cart.filter(i => !i.selected);
+        closeConfirmModal();
+        updateCartBadge();
+        renderCart();
+        showToast('Produk terpilih berhasil dihapus');
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // CHECKOUT LOGIC
+    // ==========================================
+    function renderCheckoutProducts() {
+      const list = document.getElementById('chk-products-list');
+      list.innerHTML = state.checkoutItems.map((item, idx) => `
+        <div class="${idx > 0 ? 'pt-4 border-t border-borderMain' : ''}">
+          <div class="flex items-center gap-1.5 mb-2.5">
+            <i data-lucide="store" class="w-4 h-4 text-purple-600"></i>
+            <span class="text-xs font-bold text-textMain">${item.seller_name}</span>
+          </div>
+          <div class="flex gap-3">
+            <img src="${item.img}" alt="${item.title}" class="w-16 h-16 rounded-xl border border-borderMain object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-xs font-medium text-textMain line-clamp-2">${item.title}</h3>
+              <p class="text-[11px] text-textMuted mt-0.5">Varian: ${item.variant}</p>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-xs font-bold text-textMain">${formatIDR(item.price)}</span>
+                <div class="flex items-center border border-borderMain rounded-lg overflow-hidden">
+                  <button onclick="updateCheckoutItemQty(${idx}, -1)" class="px-2 py-0.5 text-textMain hover:bg-gray-100 text-xs font-bold">-</button>
+                  <span class="px-2.5 py-0.5 text-xs font-bold text-textMain border-x border-borderMain min-w-[28px] text-center">${item.quantity}</span>
+                  <button onclick="updateCheckoutItemQty(${idx}, 1)" class="px-2 py-0.5 text-tokopedia hover:bg-gray-100 text-xs font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function updateCheckoutItemQty(idx, delta) {
+      const next = state.checkoutItems[idx].quantity + delta;
+      if (next < 1) return;
+      state.checkoutItems[idx].quantity = next;
+      renderCheckoutProducts();
+      updateCheckoutSummary();
+    }
+
+    function renderCouriers() {
+      const container = document.getElementById('courier-options');
+      if (!container) return;
+      container.innerHTML = couriers.map(c => {
+        const active = state.selectedCourier === c.id;
+        return `
+          <div onclick="selectCourier('${c.id}')" class="p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${active ? 'border-tokopedia bg-tokopedia-light/50' : 'border-borderMain hover:bg-gray-50'}">
+            <div>
+              <p class="text-xs font-bold text-textMain">${c.name}</p>
+              <p class="text-[11px] text-textMuted">${c.est}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-textMain">${formatIDR(c.cost)}</span>
+              <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${active ? 'border-tokopedia' : 'border-gray-300'}">
+                ${active ? '<div class="w-2 h-2 rounded-full bg-tokopedia"></div>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCourier(id) {
+      state.selectedCourier = id;
+      renderCouriers();
+      updateCheckoutSummary();
+    }
+
+    function renderPayments() {
+      const container = document.getElementById('payment-options');
+      container.innerHTML = payments.map(p => {
+        const active = state.selectedPayment === p.id;
+        return `
+          <div onclick="selectPayment('${p.id}')" class="p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${active ? 'border-tokopedia bg-tokopedia-light/50' : 'border-borderMain hover:bg-gray-50'}">
+            <div>
+              <p class="text-xs font-bold text-textMain">${p.name}</p>
+              <p class="text-[11px] text-textMuted">${p.desc}</p>
+            </div>
+            <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${active ? 'border-tokopedia' : 'border-gray-300'}">
+              ${active ? '<div class="w-2 h-2 rounded-full bg-tokopedia"></div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPayment(id) {
+      state.selectedPayment = id;
+      renderPayments();
+    }
+
+    function updateQuantity(delta) {
+      const next = state.quantity + delta;
+      if (next < 1) return;
+      state.quantity = next;
+      document.getElementById('chk-qty').textContent = state.quantity;
+      document.getElementById('sum-qty').textContent = state.quantity;
+      updateCheckoutSummary();
+    }
+
+    function applyVoucher() {
+      const code = document.getElementById('voucher-input').value.trim().toUpperCase();
+      const feedback = document.getElementById('voucher-feedback');
+      feedback.classList.remove('hidden');
+
+      if (code === 'HEMAT50') {
+        state.voucherDiscount = 50000;
+        feedback.textContent = 'Voucher berhasil! Diskon Rp50.000 diterapkan.';
+        feedback.className = 'text-xs mt-1.5 text-tokopedia font-medium';
+        showToast('Voucher HEMAT50 berhasil dipakai');
+      } else {
+        state.voucherDiscount = 0;
+        feedback.textContent = 'Kode voucher tidak valid. Coba gunakan: HEMAT50';
+        feedback.className = 'text-xs mt-1.5 text-red-500';
+      }
+      updateCheckoutSummary();
+    }
+
+    function updateCheckoutSummary() {
+      const totalQty = state.checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
+      const subtotal = state.checkoutItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const courierObj = couriers.find(c => c.id === state.selectedCourier);
+      const shippingCost = courierObj ? courierObj.cost : 0;
+      const total = Math.max(0, subtotal + shippingCost + state.serviceFee - state.voucherDiscount);
+
+      document.getElementById('sum-qty').textContent = totalQty;
+      document.getElementById('sum-subtotal').textContent = formatIDR(subtotal);
+      document.getElementById('sum-shipping').textContent = formatIDR(shippingCost);
+      document.getElementById('sum-service').textContent = formatIDR(state.serviceFee);
+      
+      const discountRow = document.getElementById('sum-discount-row');
+      if (state.voucherDiscount > 0) {
+        discountRow.classList.remove('hidden');
+        document.getElementById('sum-discount').textContent = `-${formatIDR(state.voucherDiscount)}`;
+      } else {
+        discountRow.classList.add('hidden');
+      }
+
+      document.getElementById('sum-total').textContent = formatIDR(total);
+      document.getElementById('bottom-total').textContent = formatIDR(total);
+    }
+
+    function placeOrder() {
+      if (state.isOrderPlaced) return; // preventDuplicateOrder
+      state.isOrderPlaced = true;
+
+      const btn = document.getElementById('place-order-btn');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      setTimeout(() => {
+        const paymentObj = payments.find(p => p.id === state.selectedPayment);
+        document.getElementById('order-payment').textContent = paymentObj.name;
+        document.getElementById('order-total').textContent = document.getElementById('sum-total').textContent;
+        document.getElementById('order-id').textContent = `INV/20261224/MPL/${Math.floor(10000 + Math.random() * 90000)}`;
+        
+        const modal = document.getElementById('success-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 800);
+    }
+
+    function resetApp() {
+      state.isOrderPlaced = false;
+      state.voucherDiscount = 0;
+      if (state.previousPage === 'cart') {
+        state.cart = state.cart.filter(i => !i.selected);
+      }
+      updateCartBadge();
+      renderCart();
+      document.getElementById('voucher-input').value = '';
+      document.getElementById('voucher-feedback').classList.add('hidden');
+      const btn = document.getElementById('place-order-btn');
+      btn.disabled = false;
+      btn.textContent = 'Bayar Sekarang';
+
+      const modal = document.getElementById('success-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('checkout-page').classList.add('hidden');
+      document.getElementById('cart-page').classList.add('hidden');
+      document.getElementById('product-detail-page').classList.remove('hidden');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
